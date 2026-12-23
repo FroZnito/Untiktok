@@ -1,7 +1,7 @@
 {
   "name": "untiktok",
   "displayName": "Untiktok",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Nettoie ton compte TikTok : reposts, favoris, likes, sons enregistrés, commentaires, publications, brouillons, abonnements, followers et messages, en automatique ou un par un — Untiktok by FroZn.",
   "private": true,
   "type": "module",

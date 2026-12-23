@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name           Untiktok
 // @namespace      https://github.com/FroZnito/Untiktok
-// @version        1.0.0
+// @version        1.0.1
 // @description    Nettoie ton compte TikTok : reposts, favoris, likes, sons enregistrés, commentaires, publications, brouillons, abonnements, followers et messages, en automatique ou un par un — Untiktok by FroZn.
 // @description:en Clean your TikTok account: reposts, favorites, likes, saved sounds, comments, posts, drafts, following, followers and messages, automatically or one by one — Untiktok by FroZn.
 // @author         FroZn
@@ -3704,6 +3704,7 @@ ${sections}${credit ? `<footer>Export : <a href="${escapeHtml(credit.url)}" targ
     return error;
   }
   var acceptedAnyway = (err) => err?.args?.resp?.status_code === 0;
+  var chatShown = () => location.pathname.startsWith("/messages") || !!document.querySelector('[data-e2e="dm-new-message-list"]');
   var Messages = class {
     constructor(services, whoIs, me) {
       this.services = services;
@@ -3713,7 +3714,7 @@ ${sections}${credit ? `<footer>Export : <a href="${escapeHtml(credit.url)}" targ
     services;
     whoIs;
     me;
-    /** TikTok has loaded its messages (the page tiktok.com/messages was opened). */
+    /** TikTok has loaded its messages (the user opened them). */
     get ready() {
       return !!this.services();
     }
@@ -4090,7 +4091,7 @@ ${sections}${credit ? `<footer>Export : <a href="${escapeHtml(credit.url)}" targ
   }
 
   // src/ui/constants.ts
-  var VERSION = true ? "1.0.0" : "dev";
+  var VERSION = true ? "1.0.1" : "dev";
   var APP_NAME = "Untiktok";
   var AUTHOR = "FroZn";
   var BRAND = `${APP_NAME} by ${AUTHOR}`;
@@ -4605,14 +4606,17 @@ ${sections}${credit ? `<footer>Export : <a href="${escapeHtml(credit.url)}" targ
         accountChanged();
         await link();
       }
-      const open = location.pathname.startsWith("/messages") ? bridge?.messages.openId() ?? null : null;
-      const shown = tiktok.conversation.peek();
-      if ((open ? `messages:${open}` : null) !== (shown?.id ?? null)) {
-        tiktok.conversation.value = open ? await bridge.messages.openSource() : null;
-      }
+      await followConversation();
     } catch {
     } finally {
       looking = false;
+    }
+  }
+  async function followConversation() {
+    const open = chatShown() ? bridge?.messages.openId() ?? null : null;
+    const shown = tiktok.conversation.peek();
+    if ((open ? `messages:${open}` : null) !== (shown?.id ?? null)) {
+      tiktok.conversation.value = open ? await bridge.messages.openSource() : null;
     }
   }
   var captchaTimer = null;

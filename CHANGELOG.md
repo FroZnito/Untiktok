@@ -2,6 +2,12 @@
 
 Toutes les évolutions notables d'Untiktok by FroZn.
 
+## [1.0.1] — 2026-12-23
+
+- **La conversation ouverte est détectée partout** : TikTok ouvre maintenant les messages dans un panneau, par-dessus
+  la page en cours, et Untiktok ne la cherchait que sur la page Messages. Elle est reconnue aux deux endroits, suit
+  quand tu en changes, et n'est plus proposée une fois le panneau fermé.
+
 ## [1.0.0] — 2026-12-23
 
 Première version.
