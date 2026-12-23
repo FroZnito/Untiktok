@@ -1,5 +1,5 @@
 /**
- * Private messages, through the messaging part of TikTok's page (only there on tiktok.com/messages).
+ * Private messages, through the messaging part of TikTok's page (only there once its Messages were opened).
  * It works on the conversation open in TikTok, and reads it without marking anything as seen.
  */
 
@@ -131,6 +131,14 @@ export function messageError(err: unknown): CleanError {
 /** The server said yes, but left out the details its page expects. */
 const acceptedAnyway = (err: unknown) => (err as SdkError | null)?.args?.resp?.status_code === 0;
 
+/**
+ * A conversation is on screen: on the Messages page, or in the panel TikTok opens over its other pages
+ * without changing the address. TikTok goes on calling it open once that panel is closed, so its word
+ * alone is not enough.
+ */
+export const chatShown = (): boolean =>
+  location.pathname.startsWith('/messages') || !!document.querySelector('[data-e2e="dm-new-message-list"]');
+
 export class Messages {
   constructor(
     private services: () => MessageServices | null,
@@ -138,7 +146,7 @@ export class Messages {
     private me: () => Person,
   ) {}
 
-  /** TikTok has loaded its messages (the page tiktok.com/messages was opened). */
+  /** TikTok has loaded its messages (the user opened them). */
   get ready() {
     return !!this.services();
   }

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CleanError } from '../src/core/engine';
 import { BAD_DAY, BAD_NUMBER, defaultFilter, type ItemFilter } from '../src/core/filters';
 import type { Category } from '../src/core/types';
@@ -44,6 +44,53 @@ afterEach(async () => {
   C.stop();
   await over();
   forgetMedia();
+});
+
+describe('the conversation open in TikTok', () => {
+  /** What TikTok shows: its address, and whether a conversation is on screen. */
+  const page = (pathname: string, chat: boolean) => {
+    vi.stubGlobal('location', { pathname });
+    vi.stubGlobal('document', { querySelector: (s: string) => (chat && s.includes('dm-new-message-list') ? {} : null) });
+  };
+  const followed = async () => {
+    await C.followConversation();
+    return S.tiktok.conversation.peek()?.id ?? null;
+  };
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    S.tiktok.conversation.value = null;
+  });
+
+  it('is found in the panel TikTok opens over its other pages', async () => {
+    const s = await open(['messages']);
+    const [first, second] = s.fake.conversations;
+    page('/explore', false);
+    expect(await followed()).toBeNull();
+    page('/explore', true);
+    s.fake.openConversation(first.id);
+    expect(await followed()).toBe(`messages:${first.id}`);
+    s.fake.openConversation(second.id);
+    expect(await followed()).toBe(`messages:${second.id}`);
+  });
+
+  it('is no longer there once that panel is closed, even if TikTok still calls it open', async () => {
+    const s = await open(['messages']);
+    const { id } = s.fake.conversations[0];
+    s.fake.openConversation(id);
+    page('/@someone', true);
+    expect(await followed()).toBe(`messages:${id}`);
+    page('/@someone', false);
+    expect(await followed()).toBeNull();
+  });
+
+  it('is found on the Messages page, however TikTok draws it', async () => {
+    const s = await open(['messages']);
+    const { id } = s.fake.conversations[0];
+    page('/messages', false);
+    expect(await followed()).toBeNull();
+    s.fake.openConversation(id);
+    expect(await followed()).toBe(`messages:${id}`);
+  });
 });
 
 describe('after a preview', () => {

@@ -10,6 +10,7 @@ import { t, type Params } from '../i18n';
 import { desktopNotify, playChime } from '../platform/notify';
 import { onTold, tell } from '../platform/storage';
 import { captchaShown, connect, toAccount, type TikTokBridge } from '../platform/tiktok';
+import { chatShown } from '../platform/messages';
 import { APP_NAME } from './constants';
 import { badAccountsText } from './format';
 import { forgetMedia, mediaBusy, setMediaSource } from './media';
@@ -94,13 +95,18 @@ async function look(link: () => Promise<void>) {
       accountChanged();
       await link();
     }
-    const open = location.pathname.startsWith('/messages') ? bridge?.messages.openId() ?? null : null;
-    const shown = S.tiktok.conversation.peek();
-    if ((open ? `messages:${open}` : null) !== (shown?.id ?? null)) {
-      S.tiktok.conversation.value = open ? await bridge!.messages.openSource() : null;
-    }
+    await followConversation();
   } catch { /* TikTok is changing page: next time */ } finally {
     looking = false;
+  }
+}
+
+/** Keeps up with the conversation the user has in front of them in TikTok. */
+export async function followConversation() {
+  const open = chatShown() ? bridge?.messages.openId() ?? null : null;
+  const shown = S.tiktok.conversation.peek();
+  if ((open ? `messages:${open}` : null) !== (shown?.id ?? null)) {
+    S.tiktok.conversation.value = open ? await bridge!.messages.openSource() : null;
   }
 }
 
